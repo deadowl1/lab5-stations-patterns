@@ -1,19 +1,32 @@
 package by.bch.stations;
 
-/** Выдаёт короткое описание станции. */
-public class StationDescriber {
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
 
-    // ВАРИАНТ 2. Поведение зависит от типа через if. Нужно заменить на полиморфизм
-    // (подклассы станций и фабрика) или шаблон Strategy.
-    public String describe(Station station) {
-        if (station.getType() == StationType.PASSENGER) {
-            return station.getName() + ": пассажирская станция, посадка и высадка";
-        } else if (station.getType() == StationType.FREIGHT) {
-            return station.getName() + ": грузовая станция, погрузка и выгрузка";
-        } else if (station.getType() == StationType.SORTING) {
-            return station.getName() + ": сортировочная станция, формирование составов";
-        } else {
-            throw new IllegalArgumentException("Неизвестный тип");
+public class StationDescriber {
+    private final Map<StationType, String> descriptions;
+
+    public StationDescriber() {
+        Map<StationType, String> map = new EnumMap<>(StationType.class);
+        map.put(StationType.PASSENGER, "пассажирская станция, посадка и высадка");
+        map.put(StationType.FREIGHT, "грузовая станция, погрузка и выгрузка");
+        map.put(StationType.SORTING, "сортировочная станция, формирование составов");
+        map.put(StationType.TECHNICAL, "техническая станция, ремонт и осмотр составов");
+        this.descriptions = Map.copyOf(map);
+    }
+
+    public String describe(StationType type) {
+        Objects.requireNonNull(type, "type must not be null");
+        String description = descriptions.get(type);
+        if (description == null) {
+            throw new IllegalArgumentException("Неизвестный тип станции: " + type);
         }
+        return description;
+    }
+
+    public String describe(Station station) {
+        Objects.requireNonNull(station, "station must not be null");
+        return station.getName() + ": " + describe(station.getType());
     }
 }
